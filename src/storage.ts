@@ -5,19 +5,17 @@ import os from "node:os";
 import path from "node:path";
 import { z } from "zod";
 import { t } from "./i18n.js";
+import { previewArchive, promptFieldsSchema, type ArchiveImport } from "./archive.js";
 
-const legacyPromptRecordSchema = z.object({
+const legacyPromptRecordSchema = promptFieldsSchema.extend({
   id: z.string().min(1),
-  title: z.string().min(1).max(120),
-  content: z.string().min(1).max(20_000),
-  category: z.string().max(60),
-  favorite: z.boolean(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 
 export const promptRecordSchema = legacyPromptRecordSchema.extend({
   number: z.number().int().positive(),
+  archiveSourceId: z.string().min(1).optional(),
 });
 
 const storeSchema = z.object({
@@ -78,11 +76,8 @@ function emptyStore(): PromptStore {
   return { schemaVersion: 2, revision: 0, nextNumber: 1, prompts: [] };
 }
 
-function normalizeNumber(number: number | undefined): number | undefined {
-  if (number === undefined) {
-    return undefined;
-  }
-  if (!Number.isInteger(number) || number < 1) {
+function normalizeNumber(number: number): number {
+  if (!Number.isSafeInteger(number) || number < 1 || number >= Number.MAX_SAFE_INTEGER) {
     throw new Error(t("numberPositive"));
   }
   return number;
@@ -101,7 +96,7 @@ function normalizeDraft(draft: PromptDraft): PromptDraft & { category: string; f
   }
 
   return {
-    number: normalizeNumber(draft.number),
+    number: draft.number === undefined ? undefined : normalizeNumber(draft.number),
     title,
     content,
     category,
@@ -201,9 +196,9 @@ async function acquireLock(): Promise<() => Promise<void>> {
   throw new Error(t("storeBusy"));
 }
 
-async function mutateStore(
-  mutation: (store: PromptStore) => PromptRecord,
-): Promise<{ store: PromptStore; result: PromptRecord }> {
+async function mutateStore<T>(
+  mutation: (store: PromptStore) => T,
+): Promise<{ store: PromptStore; result: T }> {
   const release = await acquireLock();
   try {
     const store = await readStore();
@@ -242,7 +237,7 @@ function findPrompt(store: PromptStore, selector: PromptSelector): PromptRecord 
     const number = normalizeNumber(selector.promptNumber);
     const prompt = store.prompts.find((item) => item.number === number);
     if (!prompt) {
-      throw new Error(t("numberNotFound", { number: number ?? "" }));
+      throw new Error(t("numberNotFound", { number }));
     }
     return prompt;
   }
@@ -258,7 +253,8 @@ function findPrompt(store: PromptStore, selector: PromptSelector): PromptRecord 
     throw new Error(t("titleNotFound", { title }));
   }
   if (matches.length > 1) {
-    throw new Error(t("titleDuplicate", { title }));
+    const numbers = matches.map((prompt) => prompt.number).sort((a, b) => a - b);
+    throw new Error(t("titleDuplicate", { title, numbers: numbers.map((number) => `#${number}`).join(", ") }));
   }
   return matches[0];
 }
@@ -280,13 +276,18 @@ export async function getPrompt(selector: PromptSelector): Promise<PromptRecord>
   return findPrompt(await readStore(), selector);
 }
 
+function appendPrompt(store: PromptStore, prompt: PromptRecord): void {
+  store.prompts.push(prompt);
+  store.nextNumber = Math.max(store.nextNumber, prompt.number + 1);
+}
+
 export async function createPrompt(
   draft: PromptDraft,
 ): Promise<{ store: PromptStore; prompt: PromptRecord }> {
   const normalized = normalizeDraft(draft);
   const { store, result } = await mutateStore((currentStore) => {
     const now = new Date().toISOString();
-    const number = normalized.number ?? currentStore.nextNumber;
+    const number = normalizeNumber(normalized.number ?? currentStore.nextNumber);
     assertNumberAvailable(currentStore, number);
     const prompt: PromptRecord = {
       id: randomUUID(),
@@ -298,8 +299,7 @@ export async function createPrompt(
       createdAt: now,
       updatedAt: now,
     };
-    currentStore.prompts.push(prompt);
-    currentStore.nextNumber = Math.max(currentStore.nextNumber, number + 1);
+    appendPrompt(currentStore, prompt);
     return prompt;
   });
   return { store, prompt: result };
@@ -346,6 +346,44 @@ export async function deletePrompt(
     return prompt;
   });
   return { store, deletedPrompt: result };
+}
+
+export async function importArchive({ archive, revision, renumber }: ArchiveImport) {
+  const { store, result } = await mutateStore((currentStore) => {
+    if (currentStore.revision !== revision) {
+      throw new Error(t("archiveChanged"));
+    }
+
+    const preview = previewArchive(archive, currentStore.prompts);
+    const available = preview.filter(({ numberOwner, duplicate }) => !numberOwner && !duplicate);
+    const conflicts = preview.filter(({ numberOwner, duplicate }) => numberOwner || duplicate);
+    const conflictNumbers = new Set(conflicts.map(({ prompt }) => prompt.number));
+    const choices = new Set(renumber);
+    if (choices.size !== renumber.length || renumber.some((number) => !conflictNumbers.has(number))) {
+      throw new Error(t("archiveChoicesInvalid"));
+    }
+    const copies = conflicts.filter(({ prompt }) => choices.has(prompt.number));
+    if (!available.length && !copies.length) {
+      throw new Error(t("archiveNothingSelected"));
+    }
+
+    const ids = new Set(currentStore.prompts.map((prompt) => prompt.id));
+    // Reserve all original numbers before allocating new numbers to conflicts.
+    const now = new Date().toISOString();
+    for (const { prompt } of available) {
+      appendPrompt(currentStore, { ...prompt, createdAt: now, updatedAt: now });
+      ids.add(prompt.id);
+    }
+    for (const { prompt } of copies) {
+      const number = normalizeNumber(currentStore.nextNumber);
+      const id = ids.has(prompt.id) ? randomUUID() : prompt.id;
+      appendPrompt(currentStore, {
+        ...prompt, number, id, archiveSourceId: prompt.id, createdAt: now, updatedAt: now,
+      });
+    }
+    return available.length + copies.length;
+  });
+  return { store, importedCount: result };
 }
 
 export async function assertStorageWritable(): Promise<void> {

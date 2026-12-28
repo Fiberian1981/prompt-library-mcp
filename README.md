@@ -1,69 +1,80 @@
 # Prompt Library
 
-[Italiano](README.it.md)
+[Italiano](README.it.md) · [Download](https://github.com/Fiberian1981/prompt-library-mcp/releases/latest) · [Installation guide](docs/install.md)
 
-<img src="assets/logo.png" alt="Prompt Library logo" width="96" />
+<img src="assets/logo.png" alt="Prompt Library logo" width="72" />
 
-Save, organize and reuse your prompts inside AI conversations, with an interactive dashboard.
+**Your everyday prompts, one command away.** Type `plib` to open the library in chat, `plib 1` to use prompt number 1, or `plib technical review` to look it up by title.
 
-**Your data stays on your computer or your server.** English and Italian UI; saved prompt text remains unchanged.
+Save your prompts, find them with search, categories and favorites, then copy them or insert them into chat. The interface is available in English and Italian. The library lives on your computer or your own server.
 
-## Choose your setup
+## Choose how to use it
 
-| Mode | Clients | Data location |
-| --- | --- | --- |
-| **Local** | Claude Desktop and Codex in ChatGPT desktop | Your computer |
-| **Server** | Claude and ChatGPT web/desktop, Codex | Your server |
+| If you want to | Choose |
+| --- | --- |
+| Keep prompts on this computer and use them in **Claude Desktop** or **Codex in the ChatGPT desktop app** | [Local installation](#local-installation) |
+| Access one library from several devices through your own HTTPS URL, with **ChatGPT**, **Claude** or **QwenWork** | [Server installation](#server-installation) |
 
-Use stdio for desktop installations. For self-hosting, run your own instance and configure your own HTTPS URL for remote clients.
+If you install both modes, each has its own library. To move prompts between them, use [Import and export](#import-and-export).
 
-The two archives are separate and do not sync automatically. Local integration in Chat and Work requires separate validation.
-
-**Platform status:** macOS local installation and the Linux self-hosted server have been verified. The Linux desktop installer is available, but its native client flow has not been tested. Windows is available for testing; its operation is not yet guaranteed.
+![Prompt Library dashboard in chat, with the prompt list on the left and the editor on the right](docs/images/dashboard-en.png)
 
 ## Local installation
 
-You need the desktop apps installed and Internet on first run.
-
-1. Download this repository with **Code → Download ZIP** and extract it, or use the prebuilt local package from [Releases](https://github.com/Fiberian1981/prompt-library-mcp/releases/latest).
-2. Run the script for your system:
+1. Download the **prompt-library-local** ZIP from [Releases](https://github.com/Fiberian1981/prompt-library-mcp/releases/latest) and extract it. Have your desktop apps installed and an Internet connection for the first run.
+2. Run the installer from the extracted folder.
 
    | macOS | Windows | Linux |
    | --- | --- | --- |
    | Double-click **Install.command** | Double-click **Install.cmd** | `bash install-local.sh` |
 
-3. Follow the page that opens: complete the Codex plugin installation and import the **plib** skill into Claude, if you use that client.
-4. Restart the app, start a new chat and write **`plib`**.
+3. Follow the setup page. For **Claude Desktop**, import the `plib` skill. For **Codex**, finish the plugin installation if the setup page asks you to.
+4. Restart the app, start a new chat, and type `plib`. Click **New**, save a prompt, then reuse it by its number in the list.
 
-The script prepares the runtime and connections. [Guide and troubleshooting](docs/install.md#local).
+The installer configures the local connection over stdio. Desktop installation has been verified on macOS. Linux desktop and Windows installers are available for testing. [Requirements, options and troubleshooting](docs/install.md#local)
 
 ## Server installation
 
-On your Linux server, download and extract the source or server package. From the extracted directory:
+1. Download the **prompt-library-server** ZIP from [Releases](https://github.com/Fiberian1981/prompt-library-mcp/releases/latest). Extract it on a Linux server and run `bash install-server.sh` from the extracted folder.
+2. Open the link printed in the terminal, including `#setup=…`, and choose a username and password.
+3. Set up an **HTTPS URL your client can reach**. Open your server’s `/setup/` page and follow the steps to connect your app with OAuth.
+4. In a new chat, enable the **Prompt Library** connector and type `plib`.
 
-```bash
-bash install-server.sh
-```
-
-Open the **personal link** printed by the installer, including `#setup=…`, and create your credentials. The page then guides you through connecting Claude and ChatGPT.
-
-The installer prepares Docker and the app. For remote clients, provide a reachable **HTTPS address**. [Server guide](docs/install.md#server) · [Network and proxy examples](docs/server-network.md).
+The installer prepares the Docker app and data volume. [Server and client setup](docs/install.md#server) · [HTTPS and proxy examples](docs/server-network.md)
 
 ## Commands
 
-| Write | Result |
+| Type | Result |
 | --- | --- |
-| `plib` | Open the dashboard |
-| `plib list` | List prompts |
-| `plib 9` | Use prompt 9 |
-| `plib new` | Create a prompt |
-| `plib edit 9` | Edit prompt 9 |
-| `plib delete 9` | Prepare deletion; reply with the shown code in a new message to confirm |
+| `plib` | Opens the dashboard |
+| `plib 1` | Uses prompt number 1 |
+| `plib technical review` | Uses the prompt titled “Technical review” |
+| `plib list` | Lists prompts |
+| `plib new` | Creates a prompt |
+| `plib edit 1` | Edits prompt number 1 |
+| `plib delete 1` | Prepares deletion and asks for a confirmation code in a new message |
 
-The prompt list scrolls independently of the editor. You can search and filter the list before choosing a prompt. On phones, choose a prompt from the system menu. **Filters** opens the search and category options. **Use in chat** appears in hosts that can open the editor text as a draft. Review and submit it in the chat. For other hosts, use **Copy** and paste the text manually. If `plib` is not recognized, ask **“Open the Prompt Library dashboard.”**
+Type the full title to look up a prompt. Matching ignores case. If several prompts share a title, use one of the numbers in the reply. Quote titles that match a command or number, as in `plib "list"`.
 
-## Updates and other options
+In the dashboard, choose a prompt and click **Copy**. If your client supports inserting a draft, you also get **Insert into chat**. On a phone, choose a prompt from the menu and tap **Filters** to search. If the app does not recognize `plib`, select the connector and ask it to open the Prompt Library dashboard.
 
-Rerun the new version’s installer: it preserves data and credentials. [Backups, password recovery, manual installation and building from source](docs/install.md).
+## Variables and preview
+
+1. In the editor, click **Insert variable**, enter `recipient`, click **Insert**, then **Save**. You can also type `{{recipient}}` in the text.
+2. Click **Fill variables** and enter a value. Each variable has one field, even if its name appears several times.
+3. Use **Copy** or **Insert into chat** to reuse the preview. **Back to original** reopens the saved template. The **×** next to a variable removes all its occurrences from the editor. Click **Save** to keep the change.
+
+![Prompt Library dashboard showing a completed preview with two variables](docs/images/variables-en.png)
+
+## Import and export
+
+1. Click **Export library** to get a JSON file with all your prompts. If your client blocks downloads, copy the JSON and save it as a UTF-8 text file with a `.json` extension.
+2. In the other installation select **Import library**, choose the file, and review the preview. Conflicts are skipped by default. You can choose a new number for each conflict before confirming.
+
+The file preserves prompt text, titles, numbers, categories and favorites.
+
+## Updates
+
+Download the new version and rerun the installer on the same installation. On the server, `/setup/` offers the updated plugin and skill downloads. [Update clients, back up data and recover access](docs/install.md#update-prompt-library)
 
 [MIT](LICENSE) license.

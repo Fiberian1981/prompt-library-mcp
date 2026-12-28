@@ -29,6 +29,35 @@
         </div>
       </header>
 
+      <div class="archive-actions">
+        <button id="export-archive" class="button" type="button" data-i18n="exportArchive">Export library</button>
+        <button id="import-archive" class="button" type="button" data-i18n="importArchive">Import library</button>
+        <input id="archive-file" type="file" accept=".json,application/json" hidden />
+      </div>
+
+      <dialog id="import-dialog" aria-labelledby="import-heading">
+        <h2 id="import-heading" data-i18n="importPreview">Import preview</h2>
+        <p id="import-summary"></p>
+        <div id="import-rows" class="import-rows"></div>
+        <p id="import-status" class="status status-error" role="status"></p>
+        <div class="archive-actions">
+          <button id="cancel-import" class="button" type="button" data-i18n="cancel">Cancel</button>
+          <button id="confirm-import" class="button button-primary" type="button" data-i18n="confirmImport">Confirm import</button>
+        </div>
+      </dialog>
+
+      <dialog id="export-dialog" aria-labelledby="export-heading">
+        <h2 id="export-heading" data-i18n="exportArchive">Export library</h2>
+        <p data-i18n="exportFallback">If the download is blocked, copy the JSON into a UTF-8 text file and save it as prompt-library.json.</p>
+        <textarea id="archive-json" aria-label="JSON" readonly></textarea>
+        <div class="archive-actions">
+          <button id="download-json" class="button" type="button" data-i18n="downloadJson">Download JSON</button>
+          <button id="copy-json" class="button" type="button" data-i18n="copyJson">Copy JSON</button>
+          <button id="close-export" class="button" type="button" data-i18n="close">Close</button>
+        </div>
+        <p id="export-status" class="status" role="status"></p>
+      </dialog>
+
       <div class="mobile-picker">
         <select id="prompt-picker" aria-label="Choose a prompt"></select>
         <button id="filters-toggle" class="button" type="button" aria-expanded="false" aria-controls="prompt-filters" data-i18n="filters">Filters</button>
@@ -71,10 +100,37 @@
             <span data-i18n="favorite">Favorite</span>
           </label>
 
-          <label class="prompt-text-label">
+          <label id="original-prompt" class="prompt-text-label">
             <span data-i18n="prompt">Prompt</span>
             <textarea id="content-input" maxlength="20000" required></textarea>
           </label>
+
+          <div id="variable-tools">
+            <button id="open-variable-insert" class="button" type="button" aria-expanded="false" aria-controls="variable-insert" data-i18n="insertVariable">Insert variable</button>
+            <div id="variable-insert" hidden>
+              <label>
+                <span data-i18n="variableName">Variable name</span>
+                <input id="variable-name" type="text" autocomplete="off" spellcheck="false" aria-describedby="variable-edit-status" />
+              </label>
+              <button id="insert-variable" class="button button-primary" type="button" data-i18n="insert">Insert</button>
+              <button id="cancel-variable-insert" class="button" type="button" data-i18n="cancel">Cancel</button>
+            </div>
+            <p id="variable-edit-status" class="status status-error" role="status" hidden></p>
+            <div id="remove-variables" class="remove-variables" role="group" aria-labelledby="remove-variables-label" hidden>
+              <span id="remove-variables-label" data-i18n="removeVariables">Remove all occurrences of</span>
+              <div id="variable-removals"></div>
+            </div>
+          </div>
+
+          <button id="variables-toggle" class="button variables-toggle" type="button" aria-expanded="false" aria-controls="variables-panel" hidden>Fill variables</button>
+          <div id="variables-panel" hidden>
+            <div id="variables-fields"></div>
+            <p id="variables-status" class="status status-error" role="status"></p>
+            <label>
+              <span data-i18n="templatePreview">Preview</span>
+              <textarea id="template-preview" readonly></textarea>
+            </label>
+          </div>
 
           <footer class="editor-actions">
             <div>

@@ -1,7 +1,7 @@
 {
   "name": "prompt-library",
-  "version": "0.4.25",
-  "description": "Prompt Library: plib opens the dashboard; plib list lists prompts; plib NUMBER retrieves a prompt.",
+  "version": "0.4.27",
+  "description": "Prompt Library: plib opens the dashboard; plib list lists prompts; plib NUMBER or plib TITLE retrieves a prompt.",
   "author": {
     "name": "Antonio"
   },

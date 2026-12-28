@@ -81,9 +81,10 @@ test('installer preserves unrelated settings; both processes share exact prompt 
   const b = await connect({ ...agentPlugin, cwd: plugin });
   try {
     assert.equal(a.getServerVersion()?.version, version);
+    assert.match(a.getInstructions(), /'plib <title>'.*promptTitle/);
     const tools = (await a.listTools()).tools;
     assert.deepEqual(tools.map(t => t.name).sort(), ['create','dashboard','delete','edit','list','use']);
-    assert.equal(tools.find(t => t.name === 'dashboard')._meta.ui.resourceUri, 'ui://prompt-library/prompt-library-v9.html');
+    assert.equal(tools.find(t => t.name === 'dashboard')._meta.ui.resourceUri, 'ui://prompt-library/prompt-library-v10.html');
     for (const name of ['dashboard', 'list']) {
       const result = await a.callTool({ name, arguments: {} });
       assert.equal(result.structuredContent.serverVersion, version);
@@ -93,11 +94,20 @@ test('installer preserves unrelated settings; both processes share exact prompt 
     assert.equal(created.isError, undefined);
     const prompt = created.structuredContent.prompt;
     assert.equal((await b.callTool({ name: 'use', arguments: { promptNumber: prompt.number } })).structuredContent.prompt.content, content);
+    const byTitle = await b.callTool({ name: 'use', arguments: { promptTitle: '  SHARED  ' } });
+    assert.equal(byTitle.structuredContent.prompt.id, prompt.id);
+    assert.equal(byTitle.structuredContent.prompt.content, content);
+    const partial = await b.callTool({ name: 'use', arguments: { promptTitle: 'Shar' } });
+    assert.equal(partial.isError, true);
     const [one, two] = await Promise.all([
-      a.callTool({ name: 'create', arguments: { title: 'Concurrent A', content: 'A' } }),
+      a.callTool({ name: 'create', arguments: { title: 'Shared', content: 'A' } }),
       b.callTool({ name: 'create', arguments: { title: 'Concurrent B', content: 'B' } }),
     ]);
     assert.notEqual(one.structuredContent.prompt.number, two.structuredContent.prompt.number);
+    const ambiguous = await b.callTool({ name: 'use', arguments: { promptTitle: 'Shared' } });
+    assert.equal(ambiguous.isError, true);
+    assert.ok(ambiguous.content[0].text.includes(`#${prompt.number}, #${one.structuredContent.prompt.number}`));
+    assert.equal(ambiguous.structuredContent, undefined);
     // Reproduce the wrong 0.4.14 entry; repair only our managed installation.
     marketplace.plugins[1].source.path = './plugins/prompt-library';
     await fs.writeFile(marketplaceFile, JSON.stringify(marketplace));
@@ -108,7 +118,7 @@ test('installer preserves unrelated settings; both processes share exact prompt 
     assert.equal((await b.callTool({ name: 'use', arguments: { promptNumber: prompt.number } })).structuredContent.prompt.content, content);
     const edited = await b.callTool({ name: 'edit', arguments: { promptNumber: prompt.number, title: 'Edited' } });
     assert.equal(edited.structuredContent.prompt.content, content);
-    for (const uri of ['ui://prompt-library/prompt-library-v9.html', 'ui://prompt-library/prompt-library-v8.html', 'ui://prompt-library/prompt-library-v7.html', 'ui://prompt-library/prompt-library-v6.html', 'ui://prompt-library/prompt-library-v5.html', 'ui://prompt-library/prompt-library-v4.html', 'ui://prompt-library/prompt-library-v3.html']) {
+    for (const uri of ['ui://prompt-library/prompt-library-v10.html', 'ui://prompt-library/prompt-library-v9.html', 'ui://prompt-library/prompt-library-v8.html', 'ui://prompt-library/prompt-library-v7.html', 'ui://prompt-library/prompt-library-v6.html', 'ui://prompt-library/prompt-library-v5.html', 'ui://prompt-library/prompt-library-v4.html', 'ui://prompt-library/prompt-library-v3.html']) {
       const resource = (await a.readResource({ uri })).contents[0].text;
       assert.match(resource, /id="copy-button"/);
       assert.match(resource, /id="send-button"/);

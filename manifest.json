@@ -3,8 +3,8 @@
   "manifest_version": "0.4",
   "name": "prompt-library",
   "display_name": "Prompt Library",
-  "version": "0.4.25",
-  "description": "Prompt Library: type plib to open the dashboard, plib list to list prompts, or plib NUMBER to reuse a prompt.",
+  "version": "0.4.27",
+  "description": "Prompt Library: use plib to open the dashboard, plib list to list prompts, and plib NUMBER or plib TITLE to reuse a prompt.",
   "long_description": "An open-source multilingual prompt manager that stores data locally and provides an interactive MCP Apps interface inside Claude Desktop conversations.",
   "author": {
     "name": "Antonio"

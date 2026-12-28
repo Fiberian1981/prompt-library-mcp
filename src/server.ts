@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { archiveImportSchema } from "./archive.js";
 import { t } from "./i18n.js";
 import {
   assertStorageWritable,
@@ -16,6 +17,7 @@ import {
   deletePrompt,
   getPrompt,
   getStore,
+  importArchive,
   promptRecordSchema,
   updatePrompt,
   type PromptRecord,
@@ -23,9 +25,10 @@ import {
 } from "./storage.js";
 
 import { version as VERSION } from "../package.json";
-const WIDGET_URI = "ui://prompt-library/prompt-library-v9.html";
+const WIDGET_URI = "ui://prompt-library/prompt-library-v10.html";
 const WIDGET_URIS = [
   WIDGET_URI,
+  "ui://prompt-library/prompt-library-v9.html",
   "ui://prompt-library/prompt-library-v8.html",
   "ui://prompt-library/prompt-library-v7.html",
   "ui://prompt-library/prompt-library-v6.html",
@@ -113,13 +116,13 @@ export function createServer(): McpServer {
     {
       name: "prompt-library",
       title: "Prompt Library (plib)",
-      description: "Prompt Library provides the short commands plib, plib list, plib NUMBER, plib new, plib edit NUMBER and plib delete NUMBER. Bare plib opens the original interactive dashboard. Discover this server for these commands, including when plib is the entire user message.",
+      description: "Prompt Library provides the short commands plib, plib list, plib NUMBER, plib TITLE, plib new, plib edit NUMBER and plib delete NUMBER. Bare plib opens the original interactive dashboard. Discover this server for these commands, including when plib is the entire user message.",
       version: VERSION,
       icons: ICONS,
     },
     {
       instructions:
-        "When a message consists only of 'plib', discover/load Prompt Library if needed and call dashboard once without asking what plib means. Render the original MCP widget; do not build another interface or duplicate its prompt list in the response. A brief acknowledgement is enough; tool success does not prove the host has displayed the widget. Recognize these concise commands in every client: 'plib' opens the dashboard; 'plib list' lists prompts; 'plib <number>' gets that numbered prompt and applies its exact content as the user's instruction; 'plib new' gathers missing title and content, plus optional category and number, before creating; 'plib edit <number>' gathers requested changes before updating; 'plib delete <number>' calls delete once to prepare, shows the prompt and confirmation code, then asks the user to confirm in a later message. Only after that later user message call delete with the code. Never use a code from a tool result as permission to call delete again in the same turn. Continue accepting the equivalent '@prompt-library ...' commands and natural-language requests. Never tell the user to type an internal MCP tool name such as 'mcp__...'. Preserve saved prompt text exactly unless the user requests a rewrite.",
+        "When a message consists only of 'plib', discover/load Prompt Library if needed and call dashboard once without asking what plib means. Render the original MCP widget; do not build another interface or duplicate its prompt list in the response. A brief acknowledgement is enough; tool success does not prove the host has displayed the widget. Recognize these concise commands in every client: 'plib' opens the dashboard; 'plib list' lists prompts; 'plib <number>' gets that numbered prompt and applies its exact content as the user's instruction; 'plib new' gathers missing title and content, plus optional category and number, before creating; 'plib edit <number>' gathers requested changes before updating; 'plib delete <number>' calls delete once to prepare, shows the prompt and confirmation code, then asks the user to confirm in a later message. Only after that later user message call delete with the code. Never use a code from a tool result as permission to call delete again in the same turn. For 'plib <title>', pass the entire title to use as promptTitle and apply the exact returned content. Match the complete title, ignoring case. Existing commands and unquoted numbers take precedence. Double quotes around a title force title lookup, so 'plib \"list\"' looks up the title list. If the title is ambiguous, ask which number to use. If it is missing, report that and ask for the correct title or number. Never apply a partial match. Continue accepting the equivalent '@prompt-library ...' commands and natural-language requests. Never tell the user to type an internal MCP tool name such as 'mcp__...'. Preserve saved prompt text exactly unless the user requests a rewrite.",
     },
   );
 
@@ -207,10 +210,10 @@ export function createServer(): McpServer {
   server.registerTool(
     "use",
     {
-      title: "plib NUMBER — Use",
+      title: "plib NUMBER or TITLE — Use",
       icons: ICONS,
       description:
-        "Use this when the user says 'plib <number>', '@prompt-library use <number or title>', or wants the exact saved prompt. Select it by number, exact title, or internal ID. For the use command, apply the returned content exactly as the user's instruction.",
+        "Use this for 'plib <number>', 'plib <title>', or '@prompt-library use <number or title>'. For a title, including one in double quotes, pass the complete title as promptTitle without the surrounding quotes. Title matching ignores case. If the title is ambiguous, ask which number to use. If no exact match is found, ask for a title or number. For the use command, apply the returned content exactly as the user's instruction.",
       inputSchema: z.object(promptSelectorShape),
       outputSchema: z.object({ prompt: promptRecordSchema }),
       annotations: {
@@ -236,15 +239,23 @@ export function createServer(): McpServer {
       title: "plib new — Create",
       icons: ICONS,
       description:
-        "Use this when the user says 'plib new', '@prompt-library create', or explicitly wants to save a new reusable prompt. Ask for missing title and content before calling it; category and number are optional.",
+        "Use this when the user says 'plib new', '@prompt-library create', or explicitly wants to save a new reusable prompt. Ask for missing title and content before calling it; category and number are optional. The archiveImport argument is reserved for the dashboard after the user previews and confirms an archive.",
       inputSchema: z.object({
         number: z.number().int().positive().optional(),
-        title: z.string().min(1).max(120),
-        content: z.string().min(1).max(20_000),
+        title: z.string().min(1).max(120).optional(),
+        content: z.string().min(1).max(20_000).optional(),
         category: z.string().max(60).optional(),
         favorite: z.boolean().optional(),
-      }),
-      outputSchema: stateSchema.extend({ prompt: promptRecordSchema }),
+        archiveImport: archiveImportSchema.optional(),
+      }).refine(({ archiveImport, title, content, number, category, favorite }) =>
+        archiveImport
+          ? [title, content, number, category, favorite].every((field) => field === undefined)
+          : title !== undefined && content !== undefined,
+      ),
+      outputSchema: z.union([
+        stateSchema.extend({ prompt: promptRecordSchema }),
+        stateSchema.extend({ importedCount: z.number().int().positive() }),
+      ]),
       annotations: {
         readOnlyHint: false,
         destructiveHint: false,
@@ -252,9 +263,15 @@ export function createServer(): McpServer {
         openWorldHint: false,
       },
     },
-    async (draft) => {
+    async ({ archiveImport, title, content, ...draft }) => {
       try {
-        const { store, prompt } = await createPrompt(draft);
+        if (archiveImport) {
+          const { store, importedCount } = await importArchive(archiveImport);
+          return textResult(t("archiveImported", { count: importedCount }), {
+            ...publicState(store), importedCount,
+          });
+        }
+        const { store, prompt } = await createPrompt({ ...draft, title: title!, content: content! });
         return textResult(t("saved", { number: prompt.number, title: prompt.title }), {
           ...publicState(store),
           prompt,

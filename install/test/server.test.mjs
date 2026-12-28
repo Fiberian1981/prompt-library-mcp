@@ -151,11 +151,14 @@ test(`DCR ${authMethod}: generated credentials support OAuth, password sign-in a
     assert.deepEqual(listed.structuredContent.prompts.map(prompt => prompt.number), [number]);
     const selected = await client.callTool({ name: 'use', arguments: { promptNumber: number } });
     assert.equal(selected.structuredContent.prompt.content, content);
+    const selectedByTitle = await client.callTool({ name: 'use', arguments: { promptTitle: 'SERVER INSTALLER' } });
+    assert.equal(selectedByTitle.structuredContent.prompt.content, content);
+    assert.equal(selectedByTitle.structuredContent.prompt.number, number);
     const edited = await client.callTool({ name: 'edit', arguments: { promptNumber: number, title: 'Server edited', favorite: true } });
     assert.equal(edited.structuredContent.prompt.content, content);
     assert.equal(edited.structuredContent.prompt.favorite, true);
     assert.equal((await client.callTool({ name: 'use', arguments: { promptNumber: number } })).structuredContent.prompt.title, 'Server edited');
-    for (const uri of ['ui://prompt-library/prompt-library-v9.html', 'ui://prompt-library/prompt-library-v8.html', 'ui://prompt-library/prompt-library-v7.html', 'ui://prompt-library/prompt-library-v6.html', 'ui://prompt-library/prompt-library-v5.html', 'ui://prompt-library/prompt-library-v4.html', 'ui://prompt-library/prompt-library-v3.html']) {
+    for (const uri of ['ui://prompt-library/prompt-library-v10.html', 'ui://prompt-library/prompt-library-v9.html', 'ui://prompt-library/prompt-library-v8.html', 'ui://prompt-library/prompt-library-v7.html', 'ui://prompt-library/prompt-library-v6.html', 'ui://prompt-library/prompt-library-v5.html', 'ui://prompt-library/prompt-library-v4.html', 'ui://prompt-library/prompt-library-v3.html']) {
       const resource = (await client.readResource({ uri })).contents[0].text;
       assert.match(resource, /id="copy-button"/);
       assert.match(resource, /id="send-button"/);
@@ -167,6 +170,20 @@ test(`DCR ${authMethod}: generated credentials support OAuth, password sign-in a
     const deleted = await client.callTool({ name: 'delete', arguments: { promptNumber: number, confirmationCode: prepared.structuredContent.confirmationCode } });
     assert.equal(deleted.structuredContent.deletedPrompt.number, number);
     assert.equal((await client.callTool({ name: 'use', arguments: { promptNumber: number } })).isError, true);
+    const archive = {
+      format: 'prompt-library', version: 1,
+      prompts: Array.from({ length: 10 }, (_, index) => ({
+        id: `archive-prompt-${index}`, number: index + 10, title: `Archive ${index}`,
+        category: 'Collaudo', favorite: index === 0, content: '  例🧪\r\n\r\n'.repeat(1500),
+      })),
+    };
+    const archiveResult = await client.callTool({ name: 'create', arguments: {
+      archiveImport: { archive, revision: deleted.structuredContent.revision, renumber: [] },
+    } });
+    assert.equal(archiveResult.isError, undefined);
+    assert.equal(archiveResult.structuredContent.importedCount, archive.prompts.length);
+    assert.equal((await client.callTool({ name: 'use', arguments: { promptNumber: 10 } })).structuredContent.prompt.content,
+      archive.prompts[0].content);
   } finally { await client.close(); }
   const preservedDatabase = new Database(oauthDatabase, { readonly: true });
   assert.deepEqual(preservedDatabase.prepare('SELECT totp_secret, totp_enabled FROM oauth_users WHERE id = ?').get('owner'), {

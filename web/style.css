@@ -410,3 +410,121 @@ textarea {
 }
 
 .version-label { font-size: 0.75rem; overflow-wrap: anywhere; }
+
+.archive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell > .archive-actions {
+  margin-bottom: 12px;
+}
+
+dialog {
+  width: min(580px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--background);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 42%);
+}
+
+dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.import-rows {
+  max-height: 45vh;
+  overflow: auto;
+}
+
+.import-rows > div {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.import-rows small {
+  color: var(--muted);
+}
+
+#import-status {
+  margin-bottom: 8px;
+}
+
+#archive-json {
+  min-height: 120px;
+  height: 28vh;
+  margin-bottom: 8px;
+}
+
+.import-rows pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.variables-toggle {
+  align-self: flex-start;
+}
+
+#variables-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+
+#variables-fields label {
+  overflow-wrap: anywhere;
+}
+
+#variables-fields input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+#variables-status {
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
+#template-preview {
+  min-height: 130px;
+}
+
+#variable-insert,
+#variable-removals {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#variable-insert label {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.remove-variables {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#variable-removals .button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

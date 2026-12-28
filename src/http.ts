@@ -69,7 +69,7 @@ async function startHttpServer(mode: HttpMode): Promise<void> {
   const defaultHost = mode === "local" ? "127.0.0.1" : "0.0.0.0";
   const host = process.env.HOST?.trim() || defaultHost;
   const port = readPort();
-  const app = createMcpExpressApp({ host });
+  const app = createMcpExpressApp({ host, jsonLimit: "16mb" });
 
   configureTrustProxy(app);
   if (mode === "local") {
