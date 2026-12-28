@@ -1,0 +1,23 @@
+[Unit]
+Description=Prompt Library MCP server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=prompt-library
+Group=prompt-library
+WorkingDirectory=/opt/prompt-library
+EnvironmentFile=/etc/prompt-library.env
+ExecStart=/usr/bin/node /opt/prompt-library/server/http.js --server
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/prompt-library
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

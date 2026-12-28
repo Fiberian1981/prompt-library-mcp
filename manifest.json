@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json",
+  "manifest_version": "0.4",
+  "name": "prompt-library",
+  "display_name": "Prompt Library",
+  "version": "0.4.22",
+  "description": "Prompt Library: type plib to open the dashboard, plib list to list prompts, or plib NUMBER to reuse a prompt.",
+  "long_description": "An open-source multilingual prompt manager that stores data locally and provides an interactive MCP Apps interface inside Claude Desktop conversations.",
+  "author": {
+    "name": "Antonio"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/local.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/local.js"
+      ]
+    }
+  },
+  "tools_generated": true,
+  "keywords": [
+    "prompts",
+    "productivity",
+    "library",
+    "templates"
+  ],
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0 <26.0.0"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "prompt-library",
+  "interface": {
+    "displayName": "Prompt Library"
+  },
+  "plugins": [
+    {
+      "name": "prompt-library",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/plugins/prompt-library"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

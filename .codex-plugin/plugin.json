@@ -1,0 +1,31 @@
+{
+  "name": "prompt-library",
+  "version": "0.4.22",
+  "description": "Prompt Library: plib opens the dashboard; plib list lists prompts; plib NUMBER retrieves a prompt.",
+  "author": {
+    "name": "Antonio"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Prompt Library",
+    "shortDescription": "plib: open and reuse your prompts",
+    "longDescription": "An open-source, multilingual prompt manager with local storage, numbered prompts, concise commands, search, categories, favorites, editing, and copying for reuse in a conversation.",
+    "developerName": "Antonio",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write",
+      "Local storage",
+      "Multilingual"
+    ],
+    "defaultPrompt": [
+      "plib",
+      "plib list",
+      "plib 1"
+    ],
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png"
+  },
+  "mcpServers": "./.mcp.json"
+}

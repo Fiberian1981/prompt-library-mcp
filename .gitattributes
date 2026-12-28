@@ -1,0 +1,14 @@
+.agents/plugins/plugins/prompt-library/server/* whitespace=-trailing-space
+AGENTS.md export-ignore
+CLAUDE.md export-ignore
+DOSSIER.md export-ignore
+INDEX.md export-ignore
+MEMORY.md export-ignore
+HANDOFF.md export-ignore
+claude/archivio_versioni export-ignore
+archivio_test export-ignore
+rollout_summaries export-ignore
+internal export-ignore
+private export-ignore
+chats export-ignore
+logs export-ignore

@@ -1,0 +1,58 @@
+{
+  "name": "prompt-library",
+  "version": "0.4.22",
+  "private": true,
+  "type": "module",
+  "description": "Open-source MCP App for managing reusable prompts locally or on a self-hosted server.",
+  "license": "MIT",
+  "engines": {
+    "node": "20.x || 22.x || 24.x"
+  },
+  "scripts": {
+    "version:sync": "node scripts/sync-version.mjs",
+    "version:check": "node scripts/sync-version.mjs --check",
+    "build": "npm run version:sync && npm run typecheck && npm run build:widget && npm run build:local && npm run build:http",
+    "build:widget": "vite build",
+    "build:local": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node20 --outfile=server/local.js",
+    "build:http": "esbuild src/http.ts --bundle --platform=node --format=esm --target=node20 --external:better-sqlite3 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=server/http.js",
+    "typecheck": "tsc --noEmit",
+    "start": "node server/local.js",
+    "start:local": "node server/local.js",
+    "start:tunnel-http": "node server/http.js --local",
+    "start:server": "node server/http.js --server",
+    "validate:mcpb": "mcpb validate manifest.json",
+    "pack:mcpb": "npm run build && mkdir -p dist && mcpb pack . dist/prompt-library.mcpb",
+    "pack:codex": "npm run build && node scripts/package-codex.mjs",
+    "pack": "npm run pack:mcpb && npm run pack:codex && npm run pack:installers",
+    "pack:installers": "npm run build && node scripts/package-installers.mjs",
+    "export:public": "node scripts/export-public.mjs",
+    "test:unit": "node --test test/*.test.mjs",
+    "test": "npm run build && npm run pack:mcpb && npm run pack:codex && npm run pack:installers && npm run test:unit && npm run test:installers",
+    "test:installers": "npm run version:check && node --test install/test/*.test.mjs && python3 -m unittest discover -s install/test -p \"test_*.py\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/express": "2.0.3",
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "@modelcontextprotocol/node": "2.1.3",
+    "@modelcontextprotocol/server": "2.6.0",
+    "better-sqlite3": "12.6.2",
+    "cors": "2.8.5",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.0",
+    "mcp-oauth-server": "1.1.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "2.1.2",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/better-sqlite3": "7.6.13",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.0",
+    "@types/node": "22.19.5",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vite-plugin-singlefile": "2.3.3"
+  }
+}

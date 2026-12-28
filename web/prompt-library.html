@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prompt Library</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <img class="app-logo" src="./logo.png" alt="" width="48" height="48" />
+          <div>
+            <h1>Prompt Library</h1>
+            <p id="count-label">Caricamento…</p>
+            <p id="version-label" class="version-label" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <label class="language-field">
+            <span data-i18n="language">Language</span>
+            <select id="language-select" aria-label="Language">
+              <option value="auto" data-i18n="automatic">Automatic</option>
+              <option value="en">English</option>
+              <option value="it">Italiano</option>
+            </select>
+          </label>
+          <button id="new-button" class="button button-primary" type="button" data-i18n="newPrompt">New</button>
+        </div>
+      </header>
+
+      <section class="toolbar" aria-label="Prompt filters">
+        <input id="search-input" type="search" placeholder="Search prompts" autocomplete="off" data-i18n-placeholder="search" />
+        <select id="category-filter" aria-label="Filter by category">
+          <option value="" data-i18n="allCategories">All categories</option>
+        </select>
+        <label class="favorite-filter">
+          <input id="favorite-filter" type="checkbox" />
+          <span data-i18n="favoritesOnly">Favorites only</span>
+        </label>
+      </section>
+
+      <section class="workspace">
+        <nav id="prompt-list" class="prompt-list" aria-label="Saved prompts"></nav>
+
+        <form id="editor-form" class="editor">
+          <div class="editor-row">
+            <label class="number-field">
+              <span data-i18n="number">Number</span>
+              <input id="number-input" type="number" min="1" step="1" placeholder="Auto" data-i18n-placeholder="autoNumber" />
+            </label>
+            <label>
+              <span data-i18n="title">Title</span>
+              <input id="title-input" type="text" maxlength="120" required />
+            </label>
+            <label>
+              <span data-i18n="category">Category</span>
+              <input id="category-input" type="text" maxlength="60" list="category-list" />
+              <datalist id="category-list"></datalist>
+            </label>
+          </div>
+
+          <label class="favorite-editor">
+            <input id="favorite-input" type="checkbox" />
+            <span data-i18n="favorite">Favorite</span>
+          </label>
+
+          <label class="prompt-text-label">
+            <span data-i18n="prompt">Prompt</span>
+            <textarea id="content-input" maxlength="20000" required></textarea>
+          </label>
+
+          <footer class="editor-actions">
+            <div>
+              <button id="save-button" class="button button-primary" type="submit" data-i18n="save">Save</button>
+              <button id="delete-button" class="button button-danger" type="button" data-i18n="delete">Delete</button>
+            </div>
+            <button id="copy-button" class="button button-copy" type="button" data-i18n="copy">Copy</button>
+          </footer>
+        </form>
+      </section>
+
+      <p id="status-message" class="status" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="./prompt-library.ts"></script>
+  </body>
+</html>

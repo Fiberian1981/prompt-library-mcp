@@ -1,0 +1,27 @@
+/node_modules/
+/dist/
+/server/
+/.agents/plugins/plugins/
+.env
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.DS_Store
+__pycache__/
+
+# Private working notes: retained locally, never add to a public repository.
+AGENTS.md
+CLAUDE.md
+DOSSIER.md
+INDEX.md
+MEMORY.md
+HANDOFF.md
+archivio_versioni/
+archivio_test/
+rollout_summaries/
+internal/
+private/
+chats/
+logs/
+*.log
+*.bak

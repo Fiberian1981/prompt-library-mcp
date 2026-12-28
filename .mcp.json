@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "prompt-library": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./server/local.js"
+      ],
+      "cwd": "./",
+      "startup_timeout_sec": 20,
+      "tool_timeout_sec": 30
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "prompt-library",
+  "displayName": "Prompt Library",
+  "version": "0.4.22",
+  "description": "Use plib to open your Prompt Library dashboard, list and reuse saved prompts with the included MCP connector.",
+  "license": "MIT",
+  "author": {
+    "name": "Antonio"
+  }
+}
