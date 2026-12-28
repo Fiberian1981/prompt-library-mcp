@@ -1,6 +1,7 @@
 /node_modules/
 /dist/
 /server/
+/.codex-attachments/
 /.agents/plugins/plugins/
 .env
 *.sqlite

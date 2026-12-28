@@ -1,7 +1,7 @@
 // Only product files belong in distributable packages and public source exports.
 const privateNames = new Set([
   'agents.md', 'claude.md', 'dossier.md', 'index.md', 'memory.md', 'handoff.md',
-  '.git', '.codex', '.ds_store', '__pycache__', 'node_modules', 'dist',
+  '.git', '.codex', '.codex-attachments', '.ds_store', '__pycache__', 'node_modules', 'dist',
   'archivio_versioni', 'archivio_test', 'rollout_summaries', 'internal', 'private',
   'chats', 'logs',
 ]);

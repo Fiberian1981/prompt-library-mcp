@@ -83,7 +83,7 @@ test('installer preserves unrelated settings; both processes share exact prompt 
     assert.equal(a.getServerVersion()?.version, version);
     const tools = (await a.listTools()).tools;
     assert.deepEqual(tools.map(t => t.name).sort(), ['create','dashboard','delete','edit','list','use']);
-    assert.equal(tools.find(t => t.name === 'dashboard')._meta.ui.resourceUri, 'ui://prompt-library/prompt-library-v6.html');
+    assert.equal(tools.find(t => t.name === 'dashboard')._meta.ui.resourceUri, 'ui://prompt-library/prompt-library-v9.html');
     for (const name of ['dashboard', 'list']) {
       const result = await a.callTool({ name, arguments: {} });
       assert.equal(result.structuredContent.serverVersion, version);
@@ -108,8 +108,10 @@ test('installer preserves unrelated settings; both processes share exact prompt 
     assert.equal((await b.callTool({ name: 'use', arguments: { promptNumber: prompt.number } })).structuredContent.prompt.content, content);
     const edited = await b.callTool({ name: 'edit', arguments: { promptNumber: prompt.number, title: 'Edited' } });
     assert.equal(edited.structuredContent.prompt.content, content);
-    for (const uri of ['ui://prompt-library/prompt-library-v6.html','ui://prompt-library/prompt-library-v5.html','ui://prompt-library/prompt-library-v4.html','ui://prompt-library/prompt-library-v3.html']) {
-      assert.match((await a.readResource({ uri })).contents[0].text, /clipboard|Copy|Copia/);
+    for (const uri of ['ui://prompt-library/prompt-library-v9.html', 'ui://prompt-library/prompt-library-v8.html', 'ui://prompt-library/prompt-library-v7.html', 'ui://prompt-library/prompt-library-v6.html', 'ui://prompt-library/prompt-library-v5.html', 'ui://prompt-library/prompt-library-v4.html', 'ui://prompt-library/prompt-library-v3.html']) {
+      const resource = (await a.readResource({ uri })).contents[0].text;
+      assert.match(resource, /id="copy-button"/);
+      assert.match(resource, /id="send-button"/);
     }
     const prepared = await a.callTool({ name: 'delete', arguments: { promptNumber: prompt.number } });
     assert.equal(prepared.isError, undefined);

@@ -20,3 +20,4 @@ HANDOFF.md
 **/logs
 **/*.log
 **/*.bak
+**/.codex-attachments

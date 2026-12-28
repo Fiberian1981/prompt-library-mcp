@@ -6,7 +6,7 @@
     <title>Prompt Library</title>
   </head>
   <body>
-    <main class="app-shell">
+    <main class="app-shell" data-view="list">
       <header class="app-header">
         <div class="brand">
           <img class="app-logo" src="./logo.png" alt="" width="48" height="48" />
@@ -29,7 +29,12 @@
         </div>
       </header>
 
-      <section class="toolbar" aria-label="Prompt filters">
+      <div class="mobile-picker">
+        <select id="prompt-picker" aria-label="Choose a prompt"></select>
+        <button id="filters-toggle" class="button" type="button" aria-expanded="false" aria-controls="prompt-filters" data-i18n="filters">Filters</button>
+      </div>
+
+      <section id="prompt-filters" class="toolbar" aria-label="Prompt filters">
         <input id="search-input" type="search" placeholder="Search prompts" autocomplete="off" data-i18n-placeholder="search" />
         <select id="category-filter" aria-label="Filter by category">
           <option value="" data-i18n="allCategories">All categories</option>
@@ -44,6 +49,7 @@
         <nav id="prompt-list" class="prompt-list" aria-label="Saved prompts"></nav>
 
         <form id="editor-form" class="editor">
+          <button id="back-to-list" class="button back-to-list" type="button" data-i18n="backToList">Back to prompts</button>
           <div class="editor-row">
             <label class="number-field">
               <span data-i18n="number">Number</span>
@@ -75,7 +81,10 @@
               <button id="save-button" class="button button-primary" type="submit" data-i18n="save">Save</button>
               <button id="delete-button" class="button button-danger" type="button" data-i18n="delete">Delete</button>
             </div>
-            <button id="copy-button" class="button button-copy" type="button" data-i18n="copy">Copy</button>
+            <div>
+              <button id="copy-button" class="button button-copy" type="button" data-i18n="copy">Copy</button>
+              <button id="send-button" class="button" type="button" data-i18n="useInChat" hidden>Use in chat</button>
+            </div>
           </footer>
         </form>
       </section>

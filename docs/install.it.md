@@ -77,7 +77,7 @@ Lo script chiede nuovo utente, password e conferma. I prompt restano intatti; se
 
 ## Installazioni manuali e compilazione
 
-Per compilare servono Node.js 20, 22 o 24 e npm; i test degli installer richiedono Python 3:
+Per generare i pacchetti partendo dal checkout completo del repository servono Node.js 20, 22 o 24 e npm. I test degli installer richiedono Python 3:
 
 ```bash
 npm ci
@@ -86,6 +86,6 @@ npm run pack
 
 Produce MCPB, plugin Codex, ZIP installer e skill in `dist/` (il plugin Codex è in `.agents/plugins/plugins/prompt-library/`). Puoi usare il MCPB tramite **Claude → Impostazioni → Estensioni → Impostazioni avanzate → Installa estensione**, poi importare lo ZIP della skill Claude.
 
-Per Docker manuale, copia `.env.example` in `.env`, imposta URL HTTPS e credenziali uniche e avvia `docker compose up -d --build`. L’esempio systemd è in `deploy/systemd/`; gli esempi proxy sono nella [guida rete](server-network.it.md).
+Per una nuova installazione Docker manuale, copia `.env.example` in `.env`, imposta URL HTTPS e credenziali uniche e avvia `docker compose up -d --build`. Per aggiornare un’installazione gestita dallo ZIP server, segui la procedura di aggiornamento sopra. L’esempio per un servizio systemd nativo è disponibile nel repository sorgente in `deploy/systemd/`. Gli esempi proxy sono nella [guida rete](server-network.it.md).
 
 Per ChatGPT Web con archivio locale puoi usare un [Secure MCP Tunnel personale](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels): segui la configurazione ufficiale, associa il tunnel al workspace e collega il server stdio. Nel modulo MCP scegli **Tunnel** e **Nessuna autenticazione** per il server locale. Il percorso richiede permessi Platform e una verifica nel client; non è necessario per l’installazione desktop.

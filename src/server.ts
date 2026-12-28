@@ -23,9 +23,12 @@ import {
 } from "./storage.js";
 
 import { version as VERSION } from "../package.json";
-const WIDGET_URI = "ui://prompt-library/prompt-library-v6.html";
+const WIDGET_URI = "ui://prompt-library/prompt-library-v9.html";
 const WIDGET_URIS = [
   WIDGET_URI,
+  "ui://prompt-library/prompt-library-v8.html",
+  "ui://prompt-library/prompt-library-v7.html",
+  "ui://prompt-library/prompt-library-v6.html",
   "ui://prompt-library/prompt-library-v5.html",
   "ui://prompt-library/prompt-library-v4.html",
   "ui://prompt-library/prompt-library-v3.html",

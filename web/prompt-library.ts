@@ -33,9 +33,10 @@ const messages = {
   en: {
     versions: "Widget {widget} · Response server {server}", awaiting: "awaiting response", notReported: "not reported",
     language: "Language", automatic: "Automatic", newPrompt: "New", search: "Search prompts",
+    backToList: "Back to prompts", choosePrompt: "Choose a prompt", filters: "Filters",
     allCategories: "All categories", favoritesOnly: "Favorites only", number: "Number", autoNumber: "Auto",
     title: "Title", category: "Category", favorite: "Favorite", prompt: "Prompt", save: "Save", delete: "Delete",
-    copy: "Copy", uncategorized: "Uncategorized", savedCount: "{count} saved prompts",
+    copy: "Copy", savedCount: "{count} saved prompts",
     noSaved: "No saved prompts.", noResults: "No results.", operationFailed: "Operation failed.",
     required: "Title and prompt text are required.", invalidNumber: "The number must be a positive integer.",
     saving: "Saving…", saved: "Prompt saved.", saveFailed: "Unable to save.", confirmDelete: "Confirm delete",
@@ -43,13 +44,17 @@ const messages = {
     deleting: "Deleting…", deleted: "Prompt deleted.", deleteFailed: "Unable to delete.", emptyPrompt: "The prompt text is empty.",
     copied: "Prompt copied. Paste it into the chat, edit it, and send it when ready.",
     copyBlocked: "Automatic copy was blocked. Press {shortcut} to copy the selected text, then paste it into the chat.",
+    useInChat: "Use in chat", openingDraft: "Opening chat draft…", draftAccepted: "Check the chat field, then review and send when ready.",
+    draftUnavailable: "This app does not offer an editable draft from the dashboard. Use Copy and paste the prompt into the chat.",
+    draftFailed: "The draft could not be confirmed. Check the chat field before pasting again.",
   },
   it: {
     versions: "Widget {widget} · Server della risposta {server}", awaiting: "in attesa", notReported: "non comunicata",
     language: "Lingua", automatic: "Automatica", newPrompt: "Nuovo", search: "Cerca nei prompt",
+    backToList: "Torna ai prompt", choosePrompt: "Scegli un prompt", filters: "Filtri",
     allCategories: "Tutte le categorie", favoritesOnly: "Solo preferiti", number: "Numero", autoNumber: "Auto",
     title: "Titolo", category: "Categoria", favorite: "Preferito", prompt: "Prompt", save: "Salva", delete: "Elimina",
-    copy: "Copia", uncategorized: "Senza categoria", savedCount: "{count} prompt salvati",
+    copy: "Copia", savedCount: "{count} prompt salvati",
     noSaved: "Nessun prompt salvato.", noResults: "Nessun risultato.", operationFailed: "Operazione non riuscita.",
     required: "Titolo e testo del prompt sono obbligatori.", invalidNumber: "Il numero deve essere un intero positivo.",
     saving: "Salvataggio…", saved: "Prompt salvato.", saveFailed: "Salvataggio non riuscito.", confirmDelete: "Conferma elimina",
@@ -57,6 +62,9 @@ const messages = {
     deleting: "Eliminazione…", deleted: "Prompt eliminato.", deleteFailed: "Eliminazione non riuscita.", emptyPrompt: "Il testo del prompt è vuoto.",
     copied: "Prompt copiato. Incollalo nella chat, modificalo e invialo quando vuoi.",
     copyBlocked: "Copia automatica bloccata. Premi {shortcut} per copiare il testo selezionato, poi incollalo nella chat.",
+    useInChat: "Usa in chat", openingDraft: "Apertura della bozza…", draftAccepted: "Controlla il campo della chat, rileggi il testo e invialo quando vuoi.",
+    draftUnavailable: "Questa app non offre una bozza modificabile dalla dashboard. Usa Copia e incolla il prompt nella chat.",
+    draftFailed: "Bozza non confermata. Controlla il campo della chat prima di incollare di nuovo.",
   },
 } as const;
 
@@ -70,11 +78,14 @@ let receivedState = false;
 const countLabel = document.getElementById("count-label") as HTMLParagraphElement;
 const newButton = document.getElementById("new-button") as HTMLButtonElement;
 const languageSelect = document.getElementById("language-select") as HTMLSelectElement;
+const promptPicker = document.getElementById("prompt-picker") as HTMLSelectElement;
+const filtersToggle = document.getElementById("filters-toggle") as HTMLButtonElement;
 const searchInput = document.getElementById("search-input") as HTMLInputElement;
 const categoryFilter = document.getElementById("category-filter") as HTMLSelectElement;
 const favoriteFilter = document.getElementById("favorite-filter") as HTMLInputElement;
 const promptList = document.getElementById("prompt-list") as HTMLElement;
 const editorForm = document.getElementById("editor-form") as HTMLFormElement;
+const backToListButton = document.getElementById("back-to-list") as HTMLButtonElement;
 const numberInput = document.getElementById("number-input") as HTMLInputElement;
 const titleInput = document.getElementById("title-input") as HTMLInputElement;
 const categoryInput = document.getElementById("category-input") as HTMLInputElement;
@@ -84,6 +95,7 @@ const contentInput = document.getElementById("content-input") as HTMLTextAreaEle
 const saveButton = document.getElementById("save-button") as HTMLButtonElement;
 const deleteButton = document.getElementById("delete-button") as HTMLButtonElement;
 const copyButton = document.getElementById("copy-button") as HTMLButtonElement;
+const sendButton = document.getElementById("send-button") as HTMLButtonElement;
 const statusMessage = document.getElementById("status-message") as HTMLParagraphElement;
 
 let state: PromptState = { revision: 0, prompts: [] };
@@ -138,10 +150,9 @@ function handleHostContext(context: McpUiHostContext): void {
     applyHostFonts(context.styles.css.fonts);
   }
   if (context.safeAreaInsets) {
-    appShell.style.paddingTop = `${context.safeAreaInsets.top}px`;
-    appShell.style.paddingRight = `${context.safeAreaInsets.right}px`;
-    appShell.style.paddingBottom = `${context.safeAreaInsets.bottom}px`;
-    appShell.style.paddingLeft = `${context.safeAreaInsets.left}px`;
+    for (const side of ["top", "right", "bottom", "left"] as const) {
+      appShell.style.setProperty(`--host-inset-${side}`, `${context.safeAreaInsets[side]}px`);
+    }
   }
 }
 
@@ -171,6 +182,7 @@ function setBusy(value: boolean): void {
   deleteButton.disabled = value || !selectedId;
   copyButton.disabled = value;
   newButton.disabled = value;
+  promptPicker.disabled = value || promptPicker.options.length < 2;
 }
 
 function resetDeleteConfirmation(): void {
@@ -213,23 +225,35 @@ function filteredPrompts(): PromptRecord[] {
 function promptButton(prompt: PromptRecord): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
+  button.value = prompt.id;
   button.className = "prompt-card";
   button.classList.toggle("selected", prompt.id === selectedId);
   button.setAttribute("aria-pressed", String(prompt.id === selectedId));
 
   const title = document.createElement("strong");
-  title.textContent = `#${prompt.number} · ${prompt.favorite ? "★ " : ""}${prompt.title}`;
-  const preview = document.createElement("span");
-  preview.textContent = prompt.content.replace(/\s+/g, " ").slice(0, 110);
-  const category = document.createElement("small");
-  category.textContent = prompt.category || tr("uncategorized");
-  button.append(title, preview, category);
-  button.addEventListener("click", () => selectPrompt(prompt.id));
+  title.textContent = promptLabel(prompt);
+  button.append(title);
+  if (prompt.category) {
+    const category = document.createElement("small");
+    category.textContent = prompt.category;
+    button.append(category);
+  }
+  button.addEventListener("click", () => selectPrompt(prompt));
   return button;
+}
+
+function promptLabel(prompt: PromptRecord): string {
+  return `#${prompt.number} · ${prompt.favorite ? "★ " : ""}${prompt.title}`;
 }
 
 function renderList(): void {
   const visiblePrompts = filteredPrompts();
+  const placeholder = new Option(tr(visiblePrompts.length ? "choosePrompt" : state.prompts.length ? "noResults" : "noSaved"), "");
+  placeholder.disabled = true;
+  promptPicker.setAttribute("aria-label", tr("choosePrompt"));
+  promptPicker.replaceChildren(placeholder, ...visiblePrompts.map((prompt) => new Option(promptLabel(prompt), prompt.id)));
+  promptPicker.value = appShell.dataset.view === "editor" && visiblePrompts.some((prompt) => prompt.id === selectedId) ? selectedId ?? "" : "";
+  promptPicker.disabled = busy || visiblePrompts.length === 0;
   countLabel.textContent = tr("savedCount", { count: state.prompts.length });
   promptList.replaceChildren();
   if (visiblePrompts.length === 0) {
@@ -259,12 +283,11 @@ function clearEditor(): void {
   contentInput.value = "";
   renderList();
   deleteButton.disabled = true;
-  titleInput.focus();
 }
 
-function selectPrompt(promptId: string): void {
-  const prompt = state.prompts.find((item) => item.id === promptId);
-  if (!prompt) {
+function selectPrompt(prompt: PromptRecord): void {
+  if (appShell.dataset.view === "list" && selectedId === prompt.id) {
+    showPromptEditor();
     return;
   }
   resetDeleteConfirmation();
@@ -274,8 +297,32 @@ function selectPrompt(promptId: string): void {
   categoryInput.value = prompt.category;
   favoriteInput.checked = prompt.favorite;
   contentInput.value = prompt.content;
-  renderList();
+  const previous = promptList.querySelector(".selected");
+  previous?.classList.remove("selected");
+  previous?.setAttribute("aria-pressed", "false");
+  const button = promptList.querySelector(`button[value="${CSS.escape(prompt.id)}"]`);
+  button?.classList.add("selected");
+  button?.setAttribute("aria-pressed", "true");
   deleteButton.disabled = busy;
+  showPromptEditor();
+}
+
+function showPromptEditor(): void {
+  appShell.dataset.view = "editor";
+  appShell.removeAttribute("data-filters-open");
+  filtersToggle.setAttribute("aria-expanded", "false");
+  if ([...promptPicker.options].some((option) => option.value === selectedId)) {
+    promptPicker.value = selectedId ?? "";
+  }
+  if (backToListButton.getClientRects().length) {
+    backToListButton.focus({ preventScroll: true });
+  }
+}
+
+function showPromptList(): void {
+  appShell.dataset.view = "list";
+  promptPicker.value = "";
+  (promptPicker.disabled ? newButton : promptPicker).focus({ preventScroll: true });
 }
 
 async function callTool(name: string, args: Record<string, unknown>): Promise<CallToolResult> {
@@ -364,6 +411,8 @@ async function removePrompt(): Promise<void> {
   try {
     await callTool("delete", { promptId: selectedId, confirmationCode });
     clearEditor();
+    if (backToListButton.getClientRects().length) showPromptList();
+    else titleInput.focus();
     render();
     setStatus(tr("deleted"));
   } catch (error) {
@@ -398,6 +447,45 @@ async function copyPrompt(): Promise<void> {
   }
 }
 
+function chatDraftTarget(): "openai" | "claude" | null {
+  const capabilities = app.getHostCapabilities();
+  if (!capabilities?.message?.text) return null;
+  if (capabilities.experimental?.["openai/message"]) return "openai";
+  // Claude puts the standard ui/message text in its composer for explicit submission.
+  return app.getHostVersion()?.name.toLowerCase() === "claude" ? "claude" : null;
+}
+
+async function openChatDraft(): Promise<void> {
+  const editorText = contentInput.value;
+  if (!editorText.trim()) {
+    setStatus(tr("emptyPrompt"), true);
+    return;
+  }
+  const target = chatDraftTarget();
+  if (!target) {
+    setStatus(tr("draftUnavailable"), true);
+    return;
+  }
+
+  const savedText = state.prompts.find((prompt) => prompt.id === selectedId)?.content;
+  // The textarea normalizes line endings even when the saved prompt is unedited.
+  const text = savedText?.replace(/\r\n?/g, "\n") === editorText ? savedText : editorText;
+  sendButton.disabled = true;
+  setStatus(tr("openingDraft"));
+  try {
+    const result = await app.sendMessage({
+      role: "user",
+      content: [{ type: "text", text }],
+      ...(target === "openai" && { _meta: { "openai/message": { target: "active", send: false } } }),
+    }, { timeout: 15_000 });
+    setStatus(tr(result.isError ? "draftFailed" : "draftAccepted"), result.isError === true);
+  } catch {
+    setStatus(tr("draftFailed"), true);
+  } finally {
+    sendButton.disabled = false;
+  }
+}
+
 app.ontoolresult = (result) => {
   const nextState = parseState(result);
   if (nextState) {
@@ -411,7 +499,20 @@ app.ontoolresult = (result) => {
 app.onhostcontextchanged = handleHostContext;
 app.onerror = (error) => setStatus(String(error), true);
 
-newButton.addEventListener("click", clearEditor);
+newButton.addEventListener("click", () => {
+  clearEditor();
+  showPromptEditor();
+  titleInput.focus();
+});
+backToListButton.addEventListener("click", showPromptList);
+promptPicker.addEventListener("change", () => {
+  const prompt = state.prompts.find((record) => record.id === promptPicker.value);
+  if (prompt) selectPrompt(prompt);
+});
+filtersToggle.addEventListener("click", () => {
+  const open = appShell.toggleAttribute("data-filters-open");
+  filtersToggle.setAttribute("aria-expanded", String(open));
+});
 languageSelect.addEventListener("change", () => setLocale(languageSelect.value as LocaleMode));
 searchInput.addEventListener("input", renderList);
 categoryFilter.addEventListener("change", renderList);
@@ -422,6 +523,7 @@ editorForm.addEventListener("submit", (event) => {
 });
 deleteButton.addEventListener("click", () => void removePrompt());
 copyButton.addEventListener("click", () => void copyPrompt());
+sendButton.addEventListener("click", () => void openChatDraft());
 document.addEventListener("keydown", (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "s") {
     event.preventDefault();
@@ -432,6 +534,7 @@ document.addEventListener("keydown", (event) => {
 setBusy(false);
 applyTranslations();
 app.connect().then(() => {
+  sendButton.hidden = !chatDraftTarget();
   const context = app.getHostContext();
   if (context) {
     handleHostContext(context);

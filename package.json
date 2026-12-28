@@ -1,6 +1,6 @@
 {
   "name": "prompt-library",
-  "version": "0.4.22",
+  "version": "0.4.25",
   "private": true,
   "type": "module",
   "description": "Open-source MCP App for managing reusable prompts locally or on a self-hosted server.",

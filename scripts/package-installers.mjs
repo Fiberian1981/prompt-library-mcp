@@ -13,7 +13,7 @@ const distributions = {
     '.codex-plugin/plugin.json', '.mcp.json', 'skills', 'claude/skills', 'server/local.js', 'server/prompt-library.html'],
   server: [...common, 'install-server.sh', 'install/server.py', 'install/docker.sh', 'install/admreset.sh', 'skills/prompt-library',
     'scripts/sync-version.mjs', 'scripts/admin-reset.mjs', 'manifest.json', 'plugin.json', '.codex-plugin/plugin.json',
-    'Dockerfile', '.dockerignore', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'src', 'web', 'deploy/caddy', 'claude/plugin', 'claude/skills'],
+    'Dockerfile', '.dockerignore', '.env.example', 'compose.yaml', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'src', 'web', 'deploy/caddy', 'claude/plugin', 'claude/skills'],
 };
 
 await fs.mkdir(path.join(root, 'dist'), { recursive: true });

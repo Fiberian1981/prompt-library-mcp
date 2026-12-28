@@ -60,7 +60,7 @@ The installer prepares Docker and the app. For remote clients, provide a reachab
 | `plib edit 9` | Edit prompt 9 |
 | `plib delete 9` | Prepare deletion; reply with the shown code in a new message to confirm |
 
-You can also search, edit and copy prompts in the dashboard. If `plib` is not recognized, ask **“Open the Prompt Library dashboard.”**
+The prompt list scrolls independently of the editor. You can search and filter the list before choosing a prompt. On phones, choose a prompt from the system menu. **Filters** opens the search and category options. **Use in chat** appears in hosts that can open the editor text as a draft. Review and submit it in the chat. For other hosts, use **Copy** and paste the text manually. If `plib` is not recognized, ask **“Open the Prompt Library dashboard.”**
 
 ## Updates and other options
 

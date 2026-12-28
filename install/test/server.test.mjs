@@ -155,8 +155,10 @@ test(`DCR ${authMethod}: generated credentials support OAuth, password sign-in a
     assert.equal(edited.structuredContent.prompt.content, content);
     assert.equal(edited.structuredContent.prompt.favorite, true);
     assert.equal((await client.callTool({ name: 'use', arguments: { promptNumber: number } })).structuredContent.prompt.title, 'Server edited');
-    for (const uri of ['ui://prompt-library/prompt-library-v6.html', 'ui://prompt-library/prompt-library-v5.html', 'ui://prompt-library/prompt-library-v4.html', 'ui://prompt-library/prompt-library-v3.html']) {
-      assert.match((await client.readResource({ uri })).contents[0].text, /clipboard|Copy|Copia/);
+    for (const uri of ['ui://prompt-library/prompt-library-v9.html', 'ui://prompt-library/prompt-library-v8.html', 'ui://prompt-library/prompt-library-v7.html', 'ui://prompt-library/prompt-library-v6.html', 'ui://prompt-library/prompt-library-v5.html', 'ui://prompt-library/prompt-library-v4.html', 'ui://prompt-library/prompt-library-v3.html']) {
+      const resource = (await client.readResource({ uri })).contents[0].text;
+      assert.match(resource, /id="copy-button"/);
+      assert.match(resource, /id="send-button"/);
     }
     const prepared = await client.callTool({ name: 'delete', arguments: { promptNumber: number } });
     assert.equal(prepared.isError, undefined);

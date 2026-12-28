@@ -60,7 +60,7 @@ L’installer prepara Docker e l’app. Per i client remoti devi predisporre un 
 | `plib edit 9` | Modifica il prompt 9 |
 | `plib delete 9` | Prepara l'eliminazione; confermala con il codice mostrato in un nuovo messaggio |
 
-Dalla dashboard puoi anche cercare, modificare e copiare i prompt. Se `plib` non viene riconosciuto, chiedi **«Apri la dashboard di Prompt Library»**.
+La lista dei prompt scorre indipendentemente dall’editor. Puoi usare ricerca e filtri per scegliere un prompt. Su telefono, scegli il prompt dal menu di sistema. **Filtri** apre ricerca e categorie. **Usa in chat** compare nelle app che possono inserire il testo dell’editor come bozza. Rileggilo e invialo dalla chat. Nelle altre app usa **Copia** e incolla il testo manualmente. Se `plib` non viene riconosciuto, chiedi **«Apri la dashboard di Prompt Library»**.
 
 ## Aggiornamenti e altre opzioni
 
